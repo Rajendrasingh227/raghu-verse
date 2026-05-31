@@ -6,6 +6,7 @@ import { getDb, createProduct, updateProduct, deleteProduct, getUserOrders, crea
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import { invokeLLM } from "./_core/llm";
+import { TRPCError } from "@trpc/server";
 
 export const appRouter = router({
   system: systemRouter,

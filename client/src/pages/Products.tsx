@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { ShoppingCart, Star, Search, Filter } from "lucide-react";
+import { ShoppingCart, Star, Search, Filter, ArrowLeft, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -58,7 +58,7 @@ export default function Products() {
 
   const handleAddToCart = async (productId: number, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    
+
     if (!user) {
       toast.error("Please login to add items to cart");
       return;
@@ -72,24 +72,32 @@ export default function Products() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
       {/* Header */}
-      <div className="bg-slate-50 py-8 border-b">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-12 border-b">
         <div className="container mx-auto px-4">
+          <Button
+            variant="ghost"
+            onClick={() => navigate("/")}
+            className="text-white hover:bg-blue-700 mb-4"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back Home
+          </Button>
           <h1 className="text-4xl font-bold mb-2">Electronics Products</h1>
-          <p className="text-muted-foreground">
-            Browse our collection of {filteredProducts.length} products
+          <p className="text-blue-100">
+            Discover {filteredProducts.length} premium products
           </p>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Sidebar Filters */}
+          {/* Sidebar Filters with Premium Design */}
           <div className="lg:col-span-1">
-            <div className="bg-slate-50 p-6 rounded-lg sticky top-4 space-y-6">
+            <div className="bg-gradient-to-br from-white to-slate-50 p-6 rounded-xl sticky top-4 space-y-6 shadow-lg border border-slate-200">
               <h2 className="text-lg font-bold flex items-center gap-2">
-                <Filter className="w-5 h-5" />
+                <Filter className="w-5 h-5 text-blue-600" />
                 Filters
               </h2>
 
@@ -104,7 +112,7 @@ export default function Products() {
                     placeholder="Search..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10"
+                    className="pl-10 rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -117,7 +125,7 @@ export default function Products() {
                 <div className="space-y-2">
                   <Button
                     variant={!selectedCategory ? "default" : "outline"}
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-lg transition-all duration-200"
                     onClick={() => setSelectedCategory("")}
                   >
                     All Categories
@@ -126,7 +134,7 @@ export default function Products() {
                     <Button
                       key={cat.id}
                       variant={selectedCategory === cat.name ? "default" : "outline"}
-                      className="w-full justify-start"
+                      className="w-full justify-start rounded-lg transition-all duration-200"
                       onClick={() => setSelectedCategory(cat.name)}
                     >
                       {cat.name}
@@ -143,7 +151,7 @@ export default function Products() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full p-2 border rounded bg-white"
+                  className="w-full p-2 border border-slate-300 rounded-lg bg-white focus:border-blue-500 focus:ring-blue-500"
                 >
                   <option value="newest">Newest</option>
                   <option value="price-low">Price: Low to High</option>
@@ -156,7 +164,7 @@ export default function Products() {
               {(searchTerm || selectedCategory) && (
                 <Button
                   variant="outline"
-                  className="w-full"
+                  className="w-full rounded-lg transition-all duration-200"
                   onClick={() => {
                     setSearchTerm("");
                     setSelectedCategory("");
@@ -173,11 +181,12 @@ export default function Products() {
             {isLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <Skeleton key={i} className="h-80" />
+                  <Skeleton key={i} className="h-80 rounded-xl" />
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="text-center py-12">
+                <ShoppingCart className="w-16 h-16 text-slate-300 mx-auto mb-4" />
                 <p className="text-xl text-muted-foreground mb-4">
                   No products found
                 </p>
@@ -196,25 +205,32 @@ export default function Products() {
                 {filteredProducts.map((product: any) => (
                   <Card
                     key={product.id}
-                    className="overflow-hidden hover:shadow-xl transition-all cursor-pointer"
+                    className="overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:scale-105 border-0 bg-white cursor-pointer group"
                     onClick={() => navigate(`/product/${product.id}`)}
                   >
-                    <CardContent className="p-0 bg-slate-100 h-48">
+                    <CardContent className="p-0 bg-gradient-to-br from-slate-100 to-slate-200 h-48 relative overflow-hidden">
                       {product.imageUrl ? (
                         <img
                           src={product.imageUrl}
                           alt={product.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center">
-                          <ShoppingCart className="w-12 h-12 text-slate-400" />
+                          <ShoppingCart className="w-12 h-12 text-slate-400 opacity-50" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+                      {product.rating === 5 && (
+                        <div className="absolute top-3 right-3 bg-yellow-400 text-slate-900 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                          <Zap className="w-3 h-3" />
+                          Best Seller
                         </div>
                       )}
                     </CardContent>
                     <CardFooter className="flex flex-col gap-3 p-4">
                       <div>
-                        <h3 className="font-semibold line-clamp-2 hover:text-blue-600">
+                        <h3 className="font-semibold line-clamp-2 hover:text-blue-600 transition-colors">
                           {product.name}
                         </h3>
                         <p className="text-sm text-muted-foreground">
@@ -231,6 +247,9 @@ export default function Products() {
                               }`}
                             />
                           ))}
+                          <span className="text-xs text-muted-foreground ml-1">
+                            ({product.rating || 0})
+                          </span>
                         </div>
                       </div>
                       <div className="flex justify-between items-center w-full pt-2 border-t">
@@ -239,6 +258,7 @@ export default function Products() {
                         </p>
                         <Button
                           size="sm"
+                          className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 transform hover:scale-110"
                           onClick={(e) => handleAddToCart(product.id, e)}
                           disabled={addToCartMutation.isPending}
                         >
