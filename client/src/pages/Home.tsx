@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Star, ShoppingCart, ChevronRight, Zap, TrendingUp } from "lucide-react";
+import { Star, ShoppingCart, ChevronRight, Zap, TrendingUp, Heart, Eye } from "lucide-react";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -18,21 +18,21 @@ export default function Home() {
   }, []);
 
   const banners = [
-    { title: "Up to 40% OFF on Laptops", subtitle: "Premium computing devices at unbeatable prices", color: "from-blue-600 to-blue-800" },
-    { title: "New Arrivals in Audio", subtitle: "Experience premium sound quality", color: "from-purple-600 to-purple-800" },
-    { title: "Smart Home Deals", subtitle: "Transform your living space", color: "from-green-600 to-green-800" },
-    { title: "Camera Essentials", subtitle: "Capture every moment in stunning detail", color: "from-orange-600 to-orange-800" },
-    { title: "Tablet & Accessories", subtitle: "Productivity meets portability", color: "from-pink-600 to-pink-800" },
+    { title: "Up to 40% OFF on Laptops", subtitle: "Premium computing devices at unbeatable prices", color: "from-amber-600 to-amber-800" },
+    { title: "New Arrivals in Audio", subtitle: "Experience premium sound quality", color: "from-orange-600 to-orange-800" },
+    { title: "Smart Home Deals", subtitle: "Transform your living space", color: "from-yellow-600 to-yellow-800" },
+    { title: "Camera Essentials", subtitle: "Capture every moment in stunning detail", color: "from-amber-700 to-amber-900" },
+    { title: "Tablet & Accessories", subtitle: "Productivity meets portability", color: "from-orange-700 to-orange-900" },
   ];
 
   const categories = [
-    { name: "Phones", icon: "📱", color: "bg-blue-100" },
-    { name: "Laptops", icon: "💻", color: "bg-purple-100" },
-    { name: "TVs", icon: "📺", color: "bg-red-100" },
-    { name: "Audio", icon: "🎧", color: "bg-green-100" },
-    { name: "Tablets", icon: "📲", color: "bg-yellow-100" },
-    { name: "Accessories", icon: "⌚", color: "bg-pink-100" },
-    { name: "Cameras", icon: "📷", color: "bg-indigo-100" },
+    { name: "Phones", icon: "📱", color: "bg-amber-100" },
+    { name: "Laptops", icon: "💻", color: "bg-orange-100" },
+    { name: "TVs", icon: "📺", color: "bg-yellow-100" },
+    { name: "Audio", icon: "🎧", color: "bg-amber-50" },
+    { name: "Tablets", icon: "📲", color: "bg-orange-50" },
+    { name: "Accessories", icon: "⌚", color: "bg-yellow-50" },
+    { name: "Cameras", icon: "📷", color: "bg-amber-200" },
   ];
 
   const deals = products?.slice(0, 8).map((p) => ({
@@ -66,7 +66,7 @@ export default function Home() {
                 <p className="text-xl text-white/90 mb-8">{banner.subtitle}</p>
                 <Button
                   onClick={() => navigate("/products")}
-                  className="bg-white text-blue-600 hover:bg-blue-50 font-bold px-8 py-6 text-lg rounded-lg"
+                  className="bg-white text-amber-700 hover:bg-amber-50 font-bold px-8 py-6 text-lg rounded-lg"
                 >
                   Shop Now <ChevronRight className="w-5 h-5 ml-2" />
                 </Button>
@@ -90,7 +90,7 @@ export default function Home() {
       </div>
 
       {/* Categories Section */}
-      <div className="bg-gradient-to-b from-slate-50 to-white py-12">
+      <div className="bg-gradient-to-b from-amber-50 to-white py-12">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold mb-8 text-slate-900">Shop by Category</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
@@ -98,7 +98,7 @@ export default function Home() {
               <button
                 key={cat.name}
                 onClick={() => navigate(`/products?category=${cat.name}`)}
-                className={`${cat.color} p-6 rounded-xl hover:shadow-lg transition-all hover:scale-105 cursor-pointer`}
+                className={`${cat.color} p-6 rounded-xl hover:shadow-lg transition-all hover:scale-105 cursor-pointer border border-amber-200`}
               >
                 <div className="text-4xl mb-2">{cat.icon}</div>
                 <p className="font-semibold text-slate-900 text-sm">{cat.name}</p>
@@ -109,14 +109,14 @@ export default function Home() {
       </div>
 
       {/* Flash Deals Section */}
-      <div className="bg-white py-12 border-t border-slate-200">
+      <div className="bg-white py-12 border-t border-amber-200">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <Zap className="w-6 h-6 text-orange-500" />
+              <Zap className="w-6 h-6 text-amber-600" />
               <h2 className="text-3xl font-bold text-slate-900">Flash Deals</h2>
             </div>
-            <Button variant="outline" onClick={() => navigate("/products")}>
+            <Button variant="outline" onClick={() => navigate("/products")} className="border-amber-300 text-amber-700 hover:bg-amber-50">
               View All <ChevronRight className="w-4 h-4 ml-2" />
             </Button>
           </div>
@@ -125,7 +125,7 @@ export default function Home() {
             {deals.map((product) => (
               <Card
                 key={product.id}
-                className="hover:shadow-xl transition-all hover:-translate-y-1 cursor-pointer overflow-hidden group"
+                className="hover:shadow-xl transition-all hover:-translate-y-1 cursor-pointer overflow-hidden group border-amber-100"
                 onClick={() => navigate(`/product/${product.id}`)}
               >
                 <CardContent className="p-0">
@@ -142,6 +142,15 @@ export default function Home() {
                     <div className="absolute top-3 right-3 bg-red-500 text-white px-3 py-1 rounded-full font-bold text-sm">
                       -{product.discount}%
                     </div>
+                    {/* Action Buttons */}
+                    <div className="absolute top-3 left-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button className="bg-white/90 p-2 rounded-full hover:bg-white">
+                        <Heart className="w-5 h-5 text-amber-600" />
+                      </button>
+                      <button className="bg-white/90 p-2 rounded-full hover:bg-white">
+                        <Eye className="w-5 h-5 text-amber-600" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Product Info */}
@@ -153,7 +162,7 @@ export default function Home() {
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`w-4 h-4 ${i < Math.floor(product.rating || 0) ? "fill-yellow-400 text-yellow-400" : "text-slate-300"}`}
+                          className={`w-4 h-4 ${i < Math.floor(product.rating || 0) ? "fill-amber-400 text-amber-400" : "text-slate-300"}`}
                         />
                       ))}
                       <span className="text-xs text-slate-600 ml-1">({product.rating || 0})</span>
@@ -172,7 +181,7 @@ export default function Home() {
                     </div>
 
                     {/* Add to Cart Button */}
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                    <Button className="w-full bg-amber-600 hover:bg-amber-700 text-white">
                       <ShoppingCart className="w-4 h-4 mr-2" /> Add to Cart
                     </Button>
                   </div>
@@ -184,14 +193,14 @@ export default function Home() {
       </div>
 
       {/* Top Rated Products */}
-      <div className="bg-gradient-to-b from-white to-slate-50 py-12 border-t border-slate-200">
+      <div className="bg-gradient-to-b from-white to-amber-50 py-12 border-t border-amber-200">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <Star className="w-6 h-6 text-yellow-500 fill-yellow-500" />
+              <Star className="w-6 h-6 text-amber-500 fill-amber-500" />
               <h2 className="text-3xl font-bold text-slate-900">Top Rated</h2>
             </div>
-            <Button variant="outline" onClick={() => navigate("/products")}>
+            <Button variant="outline" onClick={() => navigate("/products")} className="border-amber-300 text-amber-700 hover:bg-amber-50">
               View All <ChevronRight className="w-4 h-4 ml-2" />
             </Button>
           </div>
@@ -200,18 +209,23 @@ export default function Home() {
             {topRated.map((product) => (
               <Card
                 key={product.id}
-                className="hover:shadow-xl transition-all hover:-translate-y-1 cursor-pointer"
+                className="hover:shadow-xl transition-all hover:-translate-y-1 cursor-pointer border-amber-100"
                 onClick={() => navigate(`/product/${product.id}`)}
               >
                 <CardContent className="p-0">
-                  <div className="relative bg-slate-100 h-56 overflow-hidden">
+                  <div className="relative bg-slate-100 h-56 overflow-hidden group">
                     {product.imageUrl && (
                       <img
                         src={product.imageUrl}
                         alt={product.name}
-                        className="w-full h-full object-cover hover:scale-110 transition-transform"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform"
                       />
                     )}
+                    <div className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                      <button className="bg-white/90 p-2 rounded-full hover:bg-white">
+                        <Heart className="w-5 h-5 text-amber-600" />
+                      </button>
+                    </div>
                   </div>
                   <div className="p-4">
                     <h3 className="font-semibold text-slate-900 line-clamp-2 mb-2">{product.name}</h3>
@@ -219,14 +233,14 @@ export default function Home() {
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`w-4 h-4 ${i < Math.floor(product.rating || 0) ? "fill-yellow-400 text-yellow-400" : "text-slate-300"}`}
+                          className={`w-4 h-4 ${i < Math.floor(product.rating || 0) ? "fill-amber-400 text-amber-400" : "text-slate-300"}`}
                         />
                       ))}
                     </div>
                     <p className="text-2xl font-bold text-slate-900 mb-4">
                       ${parseFloat(product.price as any || '0').toFixed(2)}
                     </p>
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                    <Button className="w-full bg-amber-600 hover:bg-amber-700 text-white">
                       <ShoppingCart className="w-4 h-4 mr-2" /> Add to Cart
                     </Button>
                   </div>
@@ -238,14 +252,14 @@ export default function Home() {
       </div>
 
       {/* Trending Products */}
-      <div className="bg-white py-12 border-t border-slate-200">
+      <div className="bg-white py-12 border-t border-amber-200">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <TrendingUp className="w-6 h-6 text-green-500" />
+              <TrendingUp className="w-6 h-6 text-amber-600" />
               <h2 className="text-3xl font-bold text-slate-900">Trending Now</h2>
             </div>
-            <Button variant="outline" onClick={() => navigate("/products")}>
+            <Button variant="outline" onClick={() => navigate("/products")} className="border-amber-300 text-amber-700 hover:bg-amber-50">
               View All <ChevronRight className="w-4 h-4 ml-2" />
             </Button>
           </div>
@@ -254,21 +268,21 @@ export default function Home() {
             {trending.map((product) => (
               <Card
                 key={product.id}
-                className="hover:shadow-lg transition-all cursor-pointer"
+                className="hover:shadow-lg transition-all cursor-pointer border-amber-100 group"
                 onClick={() => navigate(`/product/${product.id}`)}
               >
                 <CardContent className="p-3">
-                  <div className="bg-slate-100 h-32 mb-3 rounded-lg overflow-hidden">
+                  <div className="bg-slate-100 h-32 mb-3 rounded-lg overflow-hidden relative">
                     {product.imageUrl && (
                       <img
                         src={product.imageUrl}
                         alt={product.name}
-                        className="w-full h-full object-cover hover:scale-110 transition-transform"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform"
                       />
                     )}
                   </div>
                   <h3 className="font-semibold text-slate-900 text-sm line-clamp-2 mb-2">{product.name}</h3>
-                  <p className="text-lg font-bold text-slate-900">${parseFloat(product.price as any || '0').toFixed(2)}</p>
+                  <p className="text-lg font-bold text-amber-700">${parseFloat(product.price as any || '0').toFixed(2)}</p>
                 </CardContent>
               </Card>
             ))}
@@ -277,28 +291,28 @@ export default function Home() {
       </div>
 
       {/* Trust Badges */}
-      <div className="bg-slate-900 text-white py-12">
+      <div className="bg-gradient-to-r from-amber-900 to-orange-900 text-white py-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="flex items-center gap-4">
               <div className="text-4xl">🚚</div>
               <div>
                 <h3 className="font-bold text-lg">Fast Shipping</h3>
-                <p className="text-slate-300">Delivery within 2-3 days</p>
+                <p className="text-amber-100">Delivery within 2-3 days</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-4xl">🔒</div>
               <div>
                 <h3 className="font-bold text-lg">Secure Payment</h3>
-                <p className="text-slate-300">100% safe transactions</p>
+                <p className="text-amber-100">100% safe transactions</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-4xl">↩️</div>
               <div>
                 <h3 className="font-bold text-lg">Easy Returns</h3>
-                <p className="text-slate-300">30-day return policy</p>
+                <p className="text-amber-100">30-day return policy</p>
               </div>
             </div>
           </div>

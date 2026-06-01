@@ -1,6 +1,6 @@
 import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, products, categories, cartItems, orders, orderItems, type Product, type CartItem, type Order, type OrderItem } from "../drizzle/schema";
+import { InsertUser, users, products, categories, cartItems, orders, orderItems, wishlists, reviews, comparisons, type Product, type CartItem, type Order, type OrderItem, type Review, type Wishlist } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -352,4 +352,105 @@ export async function createOrder(userId: number, shippingAddress: string, total
   }
   
   return await getOrderById(orderId);
+}
+
+// Wishlist
+export async function addToWishlist(userId: number, productId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await db.select().from(wishlists).where(
+    and(eq(wishlists.userId, userId), eq(wishlists.productId, productId))
+  ).limit(1);
+  
+  if (existing.length > 0) return existing[0];
+  
+  const result = await db.insert(wishlists).values({ userId, productId });
+  return { id: Number((result as any).insertId), userId, productId };
+}
+
+export async function removeFromWishlist(userId: number, productId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(wishlists).where(
+    and(eq(wishlists.userId, userId), eq(wishlists.productId, productId))
+  );
+  return { success: true };
+}
+
+export async function getWishlist(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const items = await db.select().from(wishlists).where(eq(wishlists.userId, userId));
+  const products = await Promise.all(
+    items.map(async (item) => getProductById(item.productId))
+  );
+  return products.filter(Boolean);
+}
+
+// Reviews
+export async function addReview(productId: number, userId: number, rating: number, title: string, comment?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(reviews).values({
+    productId,
+    userId,
+    rating,
+    title,
+    comment,
+    verified: 1,
+  });
+  
+  return { id: Number((result as any).insertId), productId, userId, rating, title, comment };
+}
+
+export async function getProductReviews(productId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const productReviews = await db.select().from(reviews).where(eq(reviews.productId, productId));
+  
+  const reviewsWithUsers = await Promise.all(
+    productReviews.map(async (review) => {
+      const user = await db.select().from(users).where(eq(users.id, review.userId)).limit(1);
+      return { ...review, user: user[0] };
+    })
+  );
+  
+  return reviewsWithUsers;
+}
+
+// Comparisons
+export async function createComparison(userId: number, product1Id: number, product2Id: number, product3Id?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(comparisons).values({
+    userId,
+    product1Id,
+    product2Id,
+    product3Id,
+  });
+  
+  return { id: Number((result as any).insertId), userId, product1Id, product2Id, product3Id };
+}
+
+export async function getComparison(comparisonId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const comparison = await db.select().from(comparisons).where(eq(comparisons.id, comparisonId)).limit(1);
+  if (!comparison.length) return null;
+  
+  const comp = comparison[0];
+  const products = await Promise.all([
+    getProductById(comp.product1Id),
+    getProductById(comp.product2Id),
+    comp.product3Id ? getProductById(comp.product3Id) : null,
+  ]);
+  
+  return { ...comp, products: products.filter(Boolean) };
 }
