@@ -74,6 +74,14 @@ export default function Navigation() {
             {/* User Menu */}
             {user ? (
               <div className="hidden sm:flex items-center gap-2">
+                {user.role === "admin" && (
+                  <button
+                    onClick={() => navigate("/admin")}
+                    className="flex items-center gap-2 px-3 py-2 bg-purple-100 text-purple-700 hover:bg-purple-200 rounded-lg transition-colors font-medium text-sm"
+                  >
+                    Admin
+                  </button>
+                )}
                 <button
                   onClick={() => navigate("/account")}
                   className="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"

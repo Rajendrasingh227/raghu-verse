@@ -56,6 +56,7 @@ export const appRouter = router({
         price: z.number().optional(),
         category: z.string().optional(),
         specifications: z.unknown().optional(),
+        imageUrl: z.string().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         if (ctx.user?.role !== "admin") throw new Error("Admin only");
@@ -65,6 +66,7 @@ export const appRouter = router({
           price: input.price?.toString(),
           category: input.category,
           specifications: input.specifications,
+          imageUrl: input.imageUrl,
         });
       }),
     delete: protectedProcedure
