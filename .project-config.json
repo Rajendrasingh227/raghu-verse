@@ -1,0 +1,43 @@
+{
+  "build_command": "pnpm run build",
+  "capabilities": [
+    "db",
+    "server",
+    "user"
+  ],
+  "dev_command": "pnpm run dev",
+  "env_vars": {
+    "DATABASE_URL": "mysql://4TKCYx464Y1hwij.root:edMVT7Qedoz120x7Kd2j@gateway06.us-east-1.prod.aws.tidbcloud.com:4000/UuNN4o4ecmA9bRiYwLnBya?ssl={\"rejectUnauthorized\":true}"
+  },
+  "experiments": [
+    "no_db_push"
+  ],
+  "git_remote": {
+    "repo_url": "s3://vida-prod-gitrepo/webdev-git/310519663709109008/UuNN4o4ecmA9bRiYwLnBya",
+    "access_key_id": "ASIAZV3A2ECZKTR4MXQW",
+    "secret_access_key": "RcLkJ69YyOVDeuk4Yuy0e2FV0lxcmLg9S++luazH",
+    "session_token": "IQoJb3JpZ2luX2VjEBAaCXVzLWVhc3QtMSJGMEQCIAblgUDn3KEjquKsi4efaLCeC9UyAyqqnSrnCBhipZWUAiAaoXFGCx/ouTPc2FhrMZV6vDM5RM6CAuqpE8vnBFaJDCr/AwjY//////////8BEAQaDDY2NTM4NjA5ODg2NiIMoYYse9oCihtVDC4NKtMDnSuZz9RdaMl7GdpKXMFGNbd2TpgoYw7l+qsCSC7Wvp9dtVfD7HzudLipb/YNXIvksB12/wmyQfOOaaU6giPNpbd0W6KIHiJ0dgiRzWYF9304+D5HvoPV9zTcaYVgsF+UyaxKh0tLdxF5OMTghOQvw4+WgP8MyQYnT6LTvTSfF48G8nbKDpX/tMgjAs1K0N0kQtA546thMf12hBoVBbk93gccVfzAT64K6hEy5tO2ikXhOHMJWjyRzKXpsNfWA6hRyZefWrCiD7HjGwrxiWhMcAA5Khzvua4Fdhf9S98Sd4twul4Aw4DQUC/UWEnT3Bo4iJD7fOMd7DRGNttVZkyZv7p28vce8Xf4Xm4EQUtwy06BgnC4B/63zVjW63xQ9GNjvof43uTRZdXvzPCeqtGDXtPmLU3jfBKK9qYBd5iu+RcyeP2oXVO4W1rFFQnH1xTZXQzdE/QKJP2xZ6GhJVl5iAT4ARgazQojNddwiuFYq8oOzdox1h76jq43LSjLZZzC01/eqMWyFna1nQqL9kHnxVdpNj434RTPmsAzzkRPGkJhFv6Q1cJDYNXAyLWsZIiI5Al1CVFTHJFYpyGzMlOccfACsBD2I+FscEQyTjFLpQoRFs4wkpjq0AY6ngFq+rb2F4zc2MB3z3TP7M0j4jYI8iMWYX/Fim/js5fOi0RUa9wX2QC+6CTDh/rePx/bL3dG67lrkCkgCmgvi30e4kgNkdRMlIOVVZlrHv/a9cw9jQmMnUL5JowJO6XeahwkFtEaGJuqHCwhyLp4jK7PSXayNysGXPGrwnQM5PM9SliLS5Z/21avYCoOFMZw9vc/4sW7Kcc6hOQBz6gyGQ==",
+    "expiration": "2026-05-30T19:04:50.000Z"
+  },
+  "name": "raghu-verse",
+  "path": "/home/ubuntu/raghu-verse",
+  "port": 3000,
+  "secrets": {
+    "BUILT_IN_FORGE_API_KEY": "4mcXT9ab7HFtoKMAoZgNKr",
+    "BUILT_IN_FORGE_API_URL": "https://forge.manus.ai",
+    "JWT_SECRET": "GKNNR8CbcZQzULiWHPrjq8",
+    "OAUTH_SERVER_URL": "https://api.manus.im",
+    "OWNER_NAME": "mrrajendrasingh227",
+    "OWNER_OPEN_ID": "9ercUgQgRr9t4vmmkCCEwX",
+    "VITE_ANALYTICS_ENDPOINT": "https://manus-analytics.com",
+    "VITE_ANALYTICS_WEBSITE_ID": "a91a9e12-e130-40f3-8ecf-400bdbf7d1bd",
+    "VITE_APP_ID": "UuNN4o4ecmA9bRiYwLnBya",
+    "VITE_APP_LOGO": "https://files.manuscdn.com/user_upload_by_module/web_dev_logo/310519663709109008/YqebCbVLzDFcdHXw.png",
+    "VITE_APP_TITLE": "Raghu Verse - Electronics E-commerce Store",
+    "VITE_FRONTEND_FORGE_API_KEY": "jS6BJFUy2wnsZYEqEoCdXg",
+    "VITE_FRONTEND_FORGE_API_URL": "https://forge.manus.ai",
+    "VITE_OAUTH_PORTAL_URL": "https://manus.im"
+  },
+  "template_id": "web-db-user",
+  "test_command": "pnpm test"
+}
