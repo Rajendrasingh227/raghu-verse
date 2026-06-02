@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,60 +15,60 @@ export default function Products() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [sortBy, setSortBy] = useState("newest");
-  const [priceRange, setPriceRange] = useState({ min: 0, max: 10000 });
+  const [priceMin, setPriceMin] = useState(0);
+  const [priceMax, setPriceMax] = useState(10000);
   const [minRating, setMinRating] = useState(0);
 
-  const { data: products, isLoading } = trpc.products.list.useQuery();
-  const { data: categories } = trpc.categories.list.useQuery();
+  const { data: products = [], isLoading } = trpc.products.list.useQuery();
+  const { data: categories = [] } = trpc.categories.list.useQuery();
   const addToCartMutation = trpc.cart.add.useMutation();
 
-  // Filter and sort products
-  let filteredProducts = products || [];
+  // Memoize filtered and sorted products to prevent infinite loops
+  const filteredProducts = useMemo(() => {
+    let result = [...products];
 
-  if (searchTerm) {
-    filteredProducts = filteredProducts.filter((p: any) =>
-      p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.description?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }
+    // Search filter
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase();
+      result = result.filter((p: any) =>
+        p.name.toLowerCase().includes(term) ||
+        p.description?.toLowerCase().includes(term)
+      );
+    }
 
-  if (selectedCategory) {
-    filteredProducts = filteredProducts.filter(
-      (p: any) => {
-        const catName = categories?.find((c: any) => c.id === p.categoryId)?.name;
-        return catName === selectedCategory;
-      }
-    );
-  }
+    // Category filter
+    if (selectedCategory) {
+      result = result.filter((p: any) => {
+        const category = categories.find((c: any) => c.id === p.categoryId);
+        return category?.name === selectedCategory;
+      });
+    }
 
-  // Price filter
-  filteredProducts = filteredProducts.filter((p: any) => {
-    const price = parseFloat(p.price || '0');
-    return price >= priceRange.min && price <= priceRange.max;
-  });
+    // Price filter
+    result = result.filter((p: any) => {
+      const price = parseFloat(p.price || "0");
+      return price >= priceMin && price <= priceMax;
+    });
 
-  // Rating filter
-  filteredProducts = filteredProducts.filter((p: any) => (p.rating || 0) >= minRating);
+    // Rating filter
+    result = result.filter((p: any) => (p.rating || 0) >= minRating);
 
-  // Sort
-  if (sortBy === "price-low") {
-    filteredProducts = [...filteredProducts].sort(
-      (a: any, b: any) => parseFloat(a.price) - parseFloat(b.price)
-    );
-  } else if (sortBy === "price-high") {
-    filteredProducts = [...filteredProducts].sort(
-      (a: any, b: any) => parseFloat(b.price) - parseFloat(a.price)
-    );
-  } else if (sortBy === "rating") {
-    filteredProducts = [...filteredProducts].sort(
-      (a: any, b: any) => (b.rating || 0) - (a.rating || 0)
-    );
-  } else if (sortBy === "newest") {
-    filteredProducts = [...filteredProducts].sort(
-      (a: any, b: any) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  }
+    // Sort
+    if (sortBy === "price-low") {
+      result.sort((a: any, b: any) => parseFloat(a.price) - parseFloat(b.price));
+    } else if (sortBy === "price-high") {
+      result.sort((a: any, b: any) => parseFloat(b.price) - parseFloat(a.price));
+    } else if (sortBy === "rating") {
+      result.sort((a: any, b: any) => (b.rating || 0) - (a.rating || 0));
+    } else if (sortBy === "newest") {
+      result.sort(
+        (a: any, b: any) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
+
+    return result;
+  }, [products, categories, searchTerm, selectedCategory, priceMin, priceMax, minRating, sortBy]);
 
   const handleAddToCart = async (productId: number, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -77,12 +77,22 @@ export default function Products() {
       toast.error("Please login to add items to cart");
       return;
     }
+
     try {
       await addToCartMutation.mutateAsync({ productId, quantity: 1 });
       toast.success("Added to cart!");
     } catch (error) {
       toast.error("Failed to add to cart");
     }
+  };
+
+  const handleClearFilters = () => {
+    setSearchTerm("");
+    setSelectedCategory("");
+    setPriceMin(0);
+    setPriceMax(10000);
+    setMinRating(0);
+    setSortBy("newest");
   };
 
   return (
@@ -136,10 +146,10 @@ export default function Products() {
                 <label className="text-sm font-semibold mb-3 block text-slate-900">
                   Category
                 </label>
-                <div className="space-y-2">
+                <div className="space-y-2 max-h-48 overflow-y-auto">
                   <Button
                     variant={!selectedCategory ? "default" : "outline"}
-                    className={`w-full justify-start rounded-lg transition-all duration-200 ${
+                    className={`w-full justify-start rounded-lg transition-all duration-200 text-sm ${
                       !selectedCategory
                         ? "bg-amber-600 hover:bg-amber-700 text-white"
                         : "border-amber-300 text-slate-700 hover:bg-amber-100"
@@ -148,11 +158,11 @@ export default function Products() {
                   >
                     All Categories
                   </Button>
-                  {categories?.map((cat: any) => (
+                  {categories.map((cat: any) => (
                     <Button
                       key={cat.id}
                       variant={selectedCategory === cat.name ? "default" : "outline"}
-                      className={`w-full justify-start rounded-lg transition-all duration-200 ${
+                      className={`w-full justify-start rounded-lg transition-all duration-200 text-sm ${
                         selectedCategory === cat.name
                           ? "bg-amber-600 hover:bg-amber-700 text-white"
                           : "border-amber-300 text-slate-700 hover:bg-amber-100"
@@ -168,28 +178,26 @@ export default function Products() {
               {/* Price Filter */}
               <div>
                 <label className="text-sm font-semibold mb-3 block text-slate-900">
-                  Price Range
+                  Price Range: ${priceMin} - ${priceMax}
                 </label>
                 <div className="space-y-3">
                   <div>
-                    <p className="text-xs text-slate-600 mb-1">Min: ${priceRange.min}</p>
                     <input
                       type="range"
                       min="0"
                       max="10000"
-                      value={priceRange.min}
-                      onChange={(e) => setPriceRange({ ...priceRange, min: parseInt(e.target.value) })}
+                      value={priceMin}
+                      onChange={(e) => setPriceMin(parseInt(e.target.value))}
                       className="w-full accent-amber-600"
                     />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-600 mb-1">Max: ${priceRange.max}</p>
                     <input
                       type="range"
                       min="0"
                       max="10000"
-                      value={priceRange.max}
-                      onChange={(e) => setPriceRange({ ...priceRange, max: parseInt(e.target.value) })}
+                      value={priceMax}
+                      onChange={(e) => setPriceMax(parseInt(e.target.value))}
                       className="w-full accent-amber-600"
                     />
                   </div>
@@ -237,15 +245,10 @@ export default function Products() {
               </div>
 
               {/* Clear Filters */}
-              {(searchTerm || selectedCategory || priceRange.min > 0 || priceRange.max < 10000 || minRating > 0) && (
+              {(searchTerm || selectedCategory || priceMin > 0 || priceMax < 10000 || minRating > 0 || sortBy !== "newest") && (
                 <Button
                   className="w-full rounded-lg transition-all duration-200 bg-slate-200 text-slate-900 hover:bg-slate-300"
-                  onClick={() => {
-                    setSearchTerm("");
-                    setSelectedCategory("");
-                    setPriceRange({ min: 0, max: 10000 });
-                    setMinRating(0);
-                  }}
+                  onClick={handleClearFilters}
                 >
                   Clear All Filters
                 </Button>
@@ -262,19 +265,14 @@ export default function Products() {
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="text-center py-12">
+              <div className="text-center py-12 bg-white rounded-xl border-2 border-amber-200">
                 <ShoppingCart className="w-16 h-16 text-amber-300 mx-auto mb-4" />
                 <p className="text-xl text-slate-600 mb-4">
                   No products found matching your filters
                 </p>
                 <Button
                   className="bg-amber-600 hover:bg-amber-700 text-white"
-                  onClick={() => {
-                    setSearchTerm("");
-                    setSelectedCategory("");
-                    setPriceRange({ min: 0, max: 10000 });
-                    setMinRating(0);
-                  }}
+                  onClick={handleClearFilters}
                 >
                   Clear Filters
                 </Button>
@@ -300,7 +298,7 @@ export default function Products() {
                         </div>
                       )}
                       <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
-                      
+
                       {/* Action Buttons */}
                       <div className="absolute top-3 left-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button className="bg-white/90 p-2 rounded-full hover:bg-white">
@@ -324,14 +322,14 @@ export default function Products() {
                           {product.name}
                         </h3>
                         <p className="text-sm text-slate-600">
-                          {categories?.find((c: any) => c.id === product.categoryId)?.name}
+                          {categories.find((c: any) => c.id === product.categoryId)?.name || "Electronics"}
                         </p>
                         <div className="flex items-center gap-1 mt-2">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <Star
                               key={i}
                               className={`w-4 h-4 ${
-                                i < (product.rating || 0)
+                                i < Math.floor(product.rating || 0)
                                   ? "fill-amber-400 text-amber-400"
                                   : "text-slate-300"
                               }`}
@@ -344,7 +342,7 @@ export default function Products() {
                       </div>
                       <div className="flex justify-between items-center w-full pt-2 border-t border-amber-200">
                         <p className="font-bold text-amber-700 text-lg">
-                          ${parseFloat(product.price).toFixed(2)}
+                          ${parseFloat(product.price || "0").toFixed(2)}
                         </p>
                         <Button
                           size="sm"
